@@ -1,4 +1,20 @@
-
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>等積変形インタラクティブラボ v1.0</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --accent: #e11d48;
+      --accent-light: #ffe4e6;
+      --height-color: #059669;
+      --line-color: #334155;
+      --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
@@ -8,3 +24,841 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    #zoom-container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 16px 84px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .version-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .mode-tab:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Stats panel */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      border-top: 4px solid var(--primary);
+      transition: transform 0.15s ease;
+    }
+
+    .stat-card.height-card {
+      border-top-color: var(--height-color);
+    }
+
+    .stat-card.area-card {
+      border-top-color: var(--accent);
+      background: linear-gradient(180deg, #fff 0%, #fff1f2 100%);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-card.area-card .stat-value {
+      color: var(--accent);
+    }
+
+    .stat-card.height-card .stat-value {
+      color: var(--height-color);
+    }
+
+    .stat-hidden .stat-value {
+      color: #cbd5e1 !important;
+      letter-spacing: 0.1em;
+    }
+
+    /* Canvas Card */
+    .canvas-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .guide-bar strong {
+      color: var(--primary);
+    }
+
+    .svg-wrapper {
+      width: 100%;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      touch-action: none;
+      user-select: none;
+    }
+
+    svg#scene {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      transition: r 0.15s ease;
+    }
+    .drag-handle:active, .drag-handle.dragging {
+      cursor: grabbing;
+    }
+
+    /* Controls */
+    .controls-panel {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .slider-row label {
+      min-width: 74px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      min-width: 48px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .action-btn {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .action-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-btn.sound-on {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .formula-bar {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Fixed Footer Banner (Outside zoom-container) */
+    .ksystem-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #0f172a;
+      color: #ffffff;
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .ksystem-footer a {
+      color: #ffffff;
+      text-decoration: none;
+      letter-spacing: 0.03em;
+    }
+
+    .ksystem-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes pulsePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .pulse-pop {
+      animation: pulsePop 0.35s ease;
+    }
+
+    @media (max-width: 720px) {
+      #zoom-container {
+        padding: 10px 10px 76px 10px;
+      }
+      .app-title {
+        font-size: 1.1rem;
+      }
+      .controls-panel {
+        grid-template-columns: 1fr;
+      }
+      .stat-value {
+        font-size: 1.25rem;
+      }
+      .stat-label {
+        font-size: 0.72rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="zoom-container">
+    <header class="app-header">
+      <div class="title-group">
+        <h1 class="app-title">等積変形インタラクティブラボ</h1>
+        <span class="version-badge">v1.0</span>
+      </div>
+      <nav class="mode-tabs" aria-label="学習モード">
+        <button class="mode-tab active" type="button">① 発見モード</button>
+        <button class="mode-tab" type="button" disabled title="次バージョンで追加予定">② 四角形→三角形</button>
+        <button class="mode-tab" type="button" disabled title="次バージョンで追加予定">③ 境界線</button>
+        <button class="mode-tab" type="button" disabled title="次バージョンで追加予定">④ クイズ</button>
+      </nav>
+    </header>
+
+    <section class="stats-grid" aria-label="数値表示">
+      <div class="stat-card" id="cardBase">
+        <div class="stat-label">底辺 BC</div>
+        <div class="stat-value" id="valBase">6 cm</div>
+      </div>
+      <div class="stat-card height-card" id="cardHeight">
+        <div class="stat-label">高さ（平行線の幅）</div>
+        <div class="stat-value" id="valHeight">4 cm</div>
+      </div>
+      <div class="stat-card area-card" id="cardArea">
+        <div class="stat-label">△ABC の面積</div>
+        <div class="stat-value" id="valArea">12.0 cm²</div>
+      </div>
+    </section>
+
+    <main class="canvas-card">
+      <div class="guide-bar">
+        <span>赤い頂点 <strong>A</strong> を平行線 <strong>ℓ</strong> 上で左右にドラッグしてみよう！</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="action-btn" id="btnSnapshot" type="button">今の形を比べる</button>
+          <button class="action-btn" id="btnClearGhosts" type="button">比較を消す</button>
+          <button class="action-btn sound-on" id="btnSound" type="button">🔊 音 ON</button>
+        </div>
+      </div>
+
+      <div class="svg-wrapper">
+        <svg id="scene" viewBox="0 0 800 450" role="img" aria-label="平行線と三角形の等積変形図">
+          <defs>
+            <marker id="arrowParallel" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 2 L 6 5 L 1 8" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- Parallel Lines -->
+          <line id="lineL" x1="20" y1="120" x2="780" y2="120" stroke="#334155" stroke-width="2.5"/>
+          <line id="lineM" x1="20" y1="320" x2="780" y2="320" stroke="#334155" stroke-width="2.5"/>
+
+          <!-- Line Labels -->
+          <text id="labelL" x="30" y="108" font-size="22" font-style="italic" font-weight="700" fill="#334155">ℓ</text>
+          <text id="labelM" x="30" y="346" font-size="20" font-style="italic" font-weight="700" fill="#334155">m</text>
+
+          <!-- Parallel Marks (>>) -->
+          <g id="marksL" stroke="#334155" stroke-width="2" fill="none">
+            <polyline points="710,113 720,120 710,127"/>
+            <polyline points="720,113 730,120 720,127"/>
+          </g>
+          <g id="marksM" stroke="#334155" stroke-width="2" fill="none">
+            <polyline points="710,313 720,320 710,327"/>
+            <polyline points="720,313 730,320 720,327"/>
+          </g>
+
+          <!-- Ghost Triangles (for comparison) -->
+          <g id="ghostLayer"></g>
+
+          <!-- Main Triangle Fill -->
+          <polygon id="triMain" points="400,120 250,320 550,320" fill="rgba(37, 99, 235, 0.22)" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+
+          <!-- Extension line when obtuse -->
+          <line id="extLine" x1="250" y1="320" x2="250" y2="320" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,5" visibility="hidden"/>
+
+          <!-- Height Auxiliary Line & Right Angle -->
+          <g id="heightGroup">
+            <line id="heightLine" x1="400" y1="120" x2="400" y2="320" stroke="#059669" stroke-width="2.5" stroke-dasharray="7,5"/>
+            <polyline id="rightAngleMark" points="400,305 415,305 415,320" fill="none" stroke="#059669" stroke-width="2"/>
+            <rect id="heightLabelBg" x="408" y="206" width="58" height="26" rx="6" fill="rgba(255,255,255,0.9)" stroke="#a7f3d0"/>
+            <text id="heightLabel" x="437" y="224" font-size="14" font-weight="700" fill="#059669" text-anchor="middle">4 cm</text>
+          </g>
+
+          <!-- Base Highlight -->
+          <line id="baseSegment" x1="250" y1="320" x2="550" y2="320" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/>
+          <rect id="baseLabelBg" x="371" y="330" width="58" height="26" rx="6" fill="rgba(255,255,255,0.95)" stroke="#bfdbfe"/>
+          <text id="baseLabel" x="400" y="348" font-size="14" font-weight="700" fill="#2563eb" text-anchor="middle">6 cm</text>
+
+          <!-- Fixed Points B and C -->
+          <circle id="ptB" cx="250" cy="320" r="6" fill="#2563eb"/>
+          <text id="lblB" x="235" y="344" font-size="19" font-weight="800" fill="#1e293b">B</text>
+
+          <circle id="ptC" cx="550" cy="320" r="6" fill="#2563eb"/>
+          <text id="lblC" x="556" y="344" font-size="19" font-weight="800" fill="#1e293b">C</text>
+
+          <!-- Draggable Point A (large invisible hit area + visible handle) -->
+          <g id="vertexA">
+            <circle id="ptAOuter" cx="400" cy="120" r="14" fill="rgba(225, 29, 72, 0.2)"/>
+            <circle id="ptA" cx="400" cy="120" r="9" fill="#e11d48" stroke="#ffffff" stroke-width="2.5"/>
+            <text id="lblA" x="400" y="96" font-size="20" font-weight="800" fill="#e11d48" text-anchor="middle">A</text>
+            <circle id="ptAHit" class="drag-handle" cx="400" cy="120" r="34" fill="transparent"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="formula-bar" id="formulaBar">
+        面積 ＝ 底辺 (6 cm) × 高さ (4 cm) ÷ 2 ＝ 12.0 cm²　（頂点 A を動かしても面積は変わりません！）
+      </div>
+    </main>
+
+    <section class="controls-panel" aria-label="設定パネル">
+      <div class="control-group">
+        <p class="control-title">補助線・数値の表示（授業での予想用）</p>
+        <div class="toggle-row">
+          <button class="toggle-btn active" id="tglHeight" type="button">高さの線</button>
+          <button class="toggle-btn active" id="tglLengths" type="button">底辺・高さの値</button>
+          <button class="toggle-btn active" id="tglArea" type="button">面積・式</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <p class="control-title">底辺・高さ（平行線の幅）を変更</p>
+        <div class="slider-row">
+          <label for="sliderBase">底辺 BC</label>
+          <input id="sliderBase" type="range" min="2" max="10" step="1" value="6">
+          <span class="slider-val" id="sliderBaseVal">6 cm</span>
+        </div>
+        <div class="slider-row">
+          <label for="sliderHeight">高さ h</label>
+          <input id="sliderHeight" type="range" min="2" max="6" step="1" value="4">
+          <span class="slider-val" id="sliderHeightVal">4 cm</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="ksystem-footer">
+    <a href="https://sites.google.com/view/k-system-lab/ホーム" target="_blank" rel="noopener noreferrer">
+      K-System Lab | Educational Tools &amp; System Solutions
+    </a>
+  </footer>
+
+  <script>
+    (function () {
+      const svg = document.getElementById('scene');
+      const lineL = document.getElementById('lineL');
+      const lineM = document.getElementById('lineM');
+      const labelL = document.getElementById('labelL');
+      const labelM = document.getElementById('labelM');
+      const marksL = document.getElementById('marksL');
+      const marksM = document.getElementById('marksM');
+
+      const triMain = document.getElementById('triMain');
+      const ghostLayer = document.getElementById('ghostLayer');
+      const extLine = document.getElementById('extLine');
+
+      const heightGroup = document.getElementById('heightGroup');
+      const heightLine = document.getElementById('heightLine');
+      const rightAngleMark = document.getElementById('rightAngleMark');
+      const heightLabelBg = document.getElementById('heightLabelBg');
+      const heightLabel = document.getElementById('heightLabel');
+
+      const baseSegment = document.getElementById('baseSegment');
+      const baseLabelBg = document.getElementById('baseLabelBg');
+      const baseLabel = document.getElementById('baseLabel');
+
+      const ptB = document.getElementById('ptB');
+      const lblB = document.getElementById('lblB');
+      const ptC = document.getElementById('ptC');
+      const lblC = document.getElementById('lblC');
+
+      const ptA = document.getElementById('ptA');
+      const ptAOuter = document.getElementById('ptAOuter');
+      const ptAHit = document.getElementById('ptAHit');
+      const lblA = document.getElementById('lblA');
+
+      const valBase = document.getElementById('valBase');
+      const valHeight = document.getElementById('valHeight');
+      const valArea = document.getElementById('valArea');
+      const cardBase = document.getElementById('cardBase');
+      const cardHeight = document.getElementById('cardHeight');
+      const cardArea = document.getElementById('cardArea');
+      const formulaBar = document.getElementById('formulaBar');
+
+      const sliderBase = document.getElementById('sliderBase');
+      const sliderHeight = document.getElementById('sliderHeight');
+      const sliderBaseVal = document.getElementById('sliderBaseVal');
+      const sliderHeightVal = document.getElementById('sliderHeightVal');
+
+      const tglHeight = document.getElementById('tglHeight');
+      const tglLengths = document.getElementById('tglLengths');
+      const tglArea = document.getElementById('tglArea');
+
+      const btnSnapshot = document.getElementById('btnSnapshot');
+      const btnClearGhosts = document.getElementById('btnClearGhosts');
+      const btnSound = document.getElementById('btnSound');
+
+      // Coordinate system constants
+      const UNIT = 40; // 1 cm = 40 px
+      const LINE_M_Y = 330;
+      const CENTER_X = 400;
+
+      const state = {
+        baseCm: 6,
+        heightCm: 4,
+        ax: 360,
+        showHeight: true,
+        showLengths: true,
+        showArea: true,
+        soundOn: true,
+        dragging: false
+      };
+
+      // Web Audio API
+      let audioCtx = null;
+      function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function render() {
+        const lineLY = LINE_M_Y - state.heightCm * UNIT;
+        const halfBase = (state.baseCm * UNIT) / 2;
+        const bx = CENTER_X - halfBase;
+        const cx = CENTER_X + halfBase;
+        const ax = Math.max(55, Math.min(745, state.ax));
+        state.ax = ax;
+
+        // Lines & labels
+        lineL.setAttribute('y1', lineLY);
+        lineL.setAttribute('y2', lineLY);
+        labelL.setAttribute('y', lineLY - 12);
+        marksL.setAttribute('transform', `translate(0, ${lineLY - 120})`);
+
+        lineM.setAttribute('y1', LINE_M_Y);
+        lineM.setAttribute('y2', LINE_M_Y);
+        labelM.setAttribute('y', LINE_M_Y + 26);
+        marksM.setAttribute('transform', `translate(0, ${LINE_M_Y - 320})`);
+
+        // Triangle
+        triMain.setAttribute('points', `${ax},${lineLY} ${bx},${LINE_M_Y} ${cx},${LINE_M_Y}`);
+
+        // Base
+        baseSegment.setAttribute('x1', bx);
+        baseSegment.setAttribute('x2', cx);
+        baseSegment.setAttribute('y1', LINE_M_Y);
+        baseSegment.setAttribute('y2', LINE_M_Y);
+
+        baseLabelBg.setAttribute('x', CENTER_X - 30);
+        baseLabelBg.setAttribute('y', LINE_M_Y + 12);
+        baseLabel.setAttribute('x', CENTER_X);
+        baseLabel.setAttribute('y', LINE_M_Y + 30);
+        baseLabel.textContent = `${state.baseCm} cm`;
+
+        // B & C
+        ptB.setAttribute('cx', bx);
+        ptB.setAttribute('cy', LINE_M_Y);
+        lblB.setAttribute('x', bx - 16);
+        lblB.setAttribute('y', LINE_M_Y + 26);
+
+        ptC.setAttribute('cx', cx);
+        ptC.setAttribute('cy', LINE_M_Y);
+        lblC.setAttribute('x', cx + 6);
+        lblC.setAttribute('y', LINE_M_Y + 26);
+
+        // Vertex A
+        ptA.setAttribute('cx', ax);
+        ptA.setAttribute('cy', lineLY);
+        ptAOuter.setAttribute('cx', ax);
+        ptAOuter.setAttribute('cy', lineLY);
+        ptAHit.setAttribute('cx', ax);
+        ptAHit.setAttribute('cy', lineLY);
+        lblA.setAttribute('x', ax);
+        lblA.setAttribute('y', lineLY - 20);
+
+        // Extension line if A is outside [bx, cx]
+        if (ax < bx) {
+          extLine.setAttribute('x1', ax);
+          extLine.setAttribute('y1', LINE_M_Y);
+          extLine.setAttribute('x2', bx);
+          extLine.setAttribute('y2', LINE_M_Y);
+          extLine.setAttribute('visibility', 'visible');
+        } else if (ax > cx) {
+          extLine.setAttribute('x1', cx);
+          extLine.setAttribute('y1', LINE_M_Y);
+          extLine.setAttribute('x2', ax);
+          extLine.setAttribute('y2', LINE_M_Y);
+          extLine.setAttribute('visibility', 'visible');
+        } else {
+          extLine.setAttribute('visibility', 'hidden');
+        }
+
+        // Height line
+        heightLine.setAttribute('x1', ax);
+        heightLine.setAttribute('y1', lineLY);
+        heightLine.setAttribute('x2', ax);
+        heightLine.setAttribute('y2', LINE_M_Y);
+
+        const markSize = 14;
+        const dir = ax > 700 ? -1 : 1;
+        rightAngleMark.setAttribute(
+          'points',
+          `${ax},${LINE_M_Y - markSize} ${ax + dir * markSize},${LINE_M_Y - markSize} ${ax + dir * markSize},${LINE_M_Y}`
+        );
+
+        const hMidY = (lineLY + LINE_M_Y) / 2;
+        const hBoxX = ax > 680 ? ax - 68 : ax + 10;
+        heightLabelBg.setAttribute('x', hBoxX);
+        heightLabelBg.setAttribute('y', hMidY - 13);
+        heightLabel.setAttribute('x', hBoxX + 29);
+        heightLabel.setAttribute('y', hMidY + 5);
+        heightLabel.textContent = `${state.heightCm} cm`;
+
+        // Visibility toggles
+        heightGroup.style.display = state.showHeight ? 'inline' : 'none';
+        heightLabelBg.style.display = (state.showHeight && state.showLengths) ? 'inline' : 'none';
+        heightLabel.style.display = (state.showHeight && state.showLengths) ? 'inline' : 'none';
+        baseLabelBg.style.display = state.showLengths ? 'inline' : 'none';
+        baseLabel.style.display = state.showLengths ? 'inline' : 'none';
+
+        const area = (state.baseCm * state.heightCm) / 2;
+        valBase.textContent = state.showLengths ? `${state.baseCm} cm` : '？ cm';
+        valHeight.textContent = state.showLengths ? `${state.heightCm} cm` : '？ cm';
+        valArea.textContent = state.showArea ? `${area.toFixed(1)} cm²` : '？ cm²';
+
+        cardBase.classList.toggle('stat-hidden', !state.showLengths);
+        cardHeight.classList.toggle('stat-hidden', !state.showLengths);
+        cardArea.classList.toggle('stat-hidden', !state.showArea);
+
+        if (state.showArea && state.showLengths) {
+          const shapeType = (ax < bx || ax > cx) ? '鈍角三角形' : (Math.abs(ax - bx) < 4 || Math.abs(ax - cx) < 4 ? '直角三角形' : '鋭角三角形');
+          formulaBar.textContent = `面積 ＝ 底辺 (${state.baseCm} cm) × 高さ (${state.heightCm} cm) ÷ 2 ＝ ${area.toFixed(1)} cm²　［${shapeType}］`;
+        } else if (state.showArea) {
+          formulaBar.textContent = `面積 ＝ ${area.toFixed(1)} cm²　（頂点 A を動かしても変わりません）`;
+        } else {
+          formulaBar.textContent = '数値は隠れています。頂点 A を動かして面積がどうなるか予想してみよう！';
+        }
+      }
+
+      function getSvgPoint(clientX, clientY) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return { x: 400, y: 120 };
+        return pt.matrixTransform(ctm.inverse());
+      }
+
+      function startDrag(e) {
+        e.preventDefault();
+        state.dragging = true;
+        ptAHit.classList.add('dragging');
+        playTone(520, 0.05, 'triangle', 0.06);
+      }
+
+      function moveDrag(e) {
+        if (!state.dragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const p = getSvgPoint(clientX, clientY);
+        state.ax = p.x;
+        render();
+      }
+
+      function endDrag() {
+        if (!state.dragging) return;
+        state.dragging = false;
+        ptAHit.classList.remove('dragging');
+        playTone(660, 0.07, 'sine', 0.06);
+        cardArea.classList.remove('pulse-pop');
+        void cardArea.offsetWidth;
+        cardArea.classList.add('pulse-pop');
+      }
+
+      ptAHit.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', moveDrag);
+      window.addEventListener('mouseup', endDrag);
+
+      ptAHit.addEventListener('touchstart', startDrag, { passive: false });
+      window.addEventListener('touchmove', moveDrag, { passive: false });
+      window.addEventListener('touchend', endDrag);
+
+      // Sliders
+      sliderBase.addEventListener('input', () => {
+        state.baseCm = Number(sliderBase.value);
+        sliderBaseVal.textContent = `${state.baseCm} cm`;
+        ghostLayer.innerHTML = '';
+        render();
+      });
+
+      sliderHeight.addEventListener('input', () => {
+        state.heightCm = Number(sliderHeight.value);
+        sliderHeightVal.textContent = `${state.heightCm} cm`;
+        ghostLayer.innerHTML = '';
+        render();
+      });
+
+      // Toggles
+      tglHeight.addEventListener('click', () => {
+        state.showHeight = !state.showHeight;
+        tglHeight.classList.toggle('active', state.showHeight);
+        playTone(440, 0.05);
+        render();
+      });
+
+      tglLengths.addEventListener('click', () => {
+        state.showLengths = !state.showLengths;
+        tglLengths.classList.toggle('active', state.showLengths);
+        playTone(480, 0.05);
+        render();
+      });
+
+      tglArea.addEventListener('click', () => {
+        state.showArea = !state.showArea;
+        tglArea.classList.toggle('active', state.showArea);
+        playTone(520, 0.05);
+        render();
+      });
+
+      // Snapshot ghost triangles
+      btnSnapshot.addEventListener('click', () => {
+        const lineLY = LINE_M_Y - state.heightCm * UNIT;
+        const halfBase = (state.baseCm * UNIT) / 2;
+        const bx = CENTER_X - halfBase;
+        const cx = CENTER_X + halfBase;
+
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.setAttribute('points', `${state.ax},${lineLY} ${bx},${LINE_M_Y} ${cx},${LINE_M_Y}`);
+        poly.setAttribute('fill', 'rgba(245, 158, 11, 0.14)');
+        poly.setAttribute('stroke', '#d97706');
+        poly.setAttribute('stroke-width', '2');
+        poly.setAttribute('stroke-dasharray', '5,4');
+        ghostLayer.appendChild(poly);
+
+        playTone(740, 0.09, 'sine', 0.07);
+      });
+
+      btnClearGhosts.addEventListener('click', () => {
+        ghostLayer.innerHTML = '';
+        playTone(360, 0.06, 'sine', 0.05);
+      });
+
+      btnSound.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        btnSound.textContent = state.soundOn ? '🔊 音 ON' : '🔇 音 OFF';
+        btnSound.classList.toggle('sound-on', state.soundOn);
+        if (state.soundOn) playTone(587, 0.08);
+      });
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
