@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>等積変形インタラクティブラボ v1.1</title>
+  <title>等積変形インタラクティブラボ v2.0</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -13,7 +13,6 @@
       --accent: #e11d48;
       --accent-light: #ffe4e6;
       --height-color: #059669;
-      --line-color: #334155;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -38,38 +37,36 @@
       width: 100%;
       max-width: 980px;
       margin: 0 auto;
-      padding: 14px 14px 80px 14px;
+      padding: 12px 12px 76px 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* Header */
     .app-header {
       background: var(--card);
       border-radius: 16px;
-      padding: 12px 18px;
+      padding: 10px 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .title-group {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .app-title {
       margin: 0;
-      font-size: 1.3rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: var(--text);
-      letter-spacing: 0.02em;
     }
 
     .version-badge {
@@ -77,60 +74,33 @@
       color: var(--primary);
       font-size: 0.78rem;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
-    .mode-tabs {
+    .header-actions {
       display: flex;
-      gap: 6px;
       flex-wrap: wrap;
-    }
-
-    .mode-tab {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .mode-tab.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .mode-tab:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+      gap: 6px;
+      align-items: center;
     }
 
     /* Canvas Card */
     .canvas-card {
       background: var(--card);
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .guide-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text);
       background: #f8fafc;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
@@ -160,16 +130,16 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn-primary {
       border: none;
       background: var(--primary);
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 0.95rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
       font-weight: 800;
       cursor: pointer;
       transition: all 0.15s;
@@ -196,13 +166,34 @@
       background: #be123c;
     }
 
+    .btn-camera {
+      border: 1.5px solid #0ea5e9;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-camera:hover {
+      background: #bae6fd;
+    }
+
+    .btn-camera.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
     .toggle-btn {
       border: 1.5px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
@@ -218,9 +209,9 @@
       border: none;
       background: #f1f5f9;
       color: var(--text);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
@@ -230,35 +221,88 @@
       background: #e2e8f0;
     }
 
-    .action-btn:active {
-      transform: scale(0.97);
-    }
-
     .action-btn.sound-on {
       background: #dcfce7;
       color: #166534;
     }
 
-    .svg-wrapper {
+    /* Stage (Camera/Image Background + SVG Overlay) */
+    .stage-wrapper {
       width: 100%;
       position: relative;
       border-radius: 12px;
       overflow: hidden;
-      background: #ffffff;
-      border: 1px solid var(--border);
+      background-color: #ffffff;
+      border: 1.5px solid var(--border);
+      aspect-ratio: 16 / 9;
       touch-action: none;
       user-select: none;
     }
 
-    svg#scene {
-      width: 100%;
-      height: auto;
-      display: block;
-      aspect-ratio: 16 / 9;
+    .stage-grid {
+      position: absolute;
+      inset: 0;
       background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+        linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
       background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #cameraVideo, #capturedPhoto {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #0f172a;
+      display: none;
+      z-index: 2;
+    }
+
+    #cameraControlsBar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 10px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 8px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-shutter {
+      border: none;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-cam-cancel {
+      border: 1px solid rgba(255,255,255,0.5);
+      background: transparent;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    svg#scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 10;
     }
 
     .edge-hit {
@@ -280,6 +324,26 @@
       cursor: default;
     }
 
+    /* Opacity bar for photo */
+    .photo-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .photo-bar input[type="range"] {
+      width: 130px;
+      accent-color: #0284c7;
+    }
+
     /* Fixed Footer Banner (Outside zoom-container) */
     .ksystem-footer {
       position: fixed;
@@ -289,8 +353,8 @@
       background-color: #0f172a;
       color: #ffffff;
       text-align: center;
-      padding: 10px 12px;
-      font-size: 0.85rem;
+      padding: 9px 12px;
+      font-size: 0.84rem;
       font-weight: 600;
       z-index: 9999;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
@@ -299,23 +363,18 @@
     .ksystem-footer a {
       color: #ffffff;
       text-decoration: none;
-      letter-spacing: 0.03em;
     }
 
     .ksystem-footer a:hover {
       text-decoration: underline;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 680px) {
       #zoom-container {
-        padding: 10px 10px 76px 10px;
+        padding: 8px 8px 72px 8px;
       }
       .app-title {
-        font-size: 1.1rem;
-      }
-      .btn-primary {
-        padding: 9px 14px;
-        font-size: 0.9rem;
+        font-size: 1.05rem;
       }
     }
   </style>
@@ -325,19 +384,26 @@
     <header class="app-header">
       <div class="title-group">
         <h1 class="app-title">等積変形インタラクティブラボ</h1>
-        <span class="version-badge">v1.1</span>
+        <span class="version-badge">v2.0</span>
       </div>
-      <nav class="mode-tabs" aria-label="学習モード">
-        <button class="mode-tab active" type="button">① 発見モード</button>
-        <button class="mode-tab" type="button" disabled title="次バージョンで追加予定">② 四角形→三角形</button>
-        <button class="mode-tab" type="button" disabled title="次バージョンで追加予定">③ 境界線</button>
-        <button class="mode-tab" type="button" disabled title="次バージョンで追加予定">④ クイズ</button>
-      </nav>
+      <div class="header-actions">
+        <button class="btn-camera" id="btnCamera" type="button">📷 カメラ撮影</button>
+        <button class="btn-camera" id="btnUpload" type="button">🖼️ 画像を選ぶ</button>
+        <input id="fileInput" type="file" accept="image/*" style="display:none;">
+        <button class="action-btn sound-on" id="btnSound" type="button">🔊 音 ON</button>
+      </div>
     </header>
 
     <main class="canvas-card">
       <div class="guide-bar" id="guideBar">
-        <span id="guideText">頂点 <strong>A, B, C</strong> は自由に動かせます。底辺にしたい<strong>辺をタップ</strong>して選び、「<strong>平行線を引く</strong>」を押してみよう！</span>
+        <span id="guideText">頂点 <strong>A, B, C</strong> を問題に重ねよう。底辺にしたい<strong>辺をタップ</strong>して選び、「<strong>平行線を引く</strong>」を押すと平行移動だけができます。</span>
+      </div>
+
+      <div class="photo-bar" id="photoBar">
+        <span>背景写真の濃さ</span>
+        <input id="sliderOpacity" type="range" min="15" max="100" value="85">
+        <span id="opacityVal">85%</span>
+        <button class="action-btn" id="btnClearPhoto" type="button" style="margin-left:auto;">写真を消す</button>
       </div>
 
       <div class="toolbar">
@@ -346,20 +412,27 @@
           <button class="toggle-btn active" id="tglHeight" type="button">高さの補助線：ON</button>
         </div>
         <div class="tool-group">
-          <button class="action-btn" id="btnReset" type="button">元の形に戻す</button>
-          <button class="action-btn sound-on" id="btnSound" type="button">🔊 音 ON</button>
+          <button class="action-btn" id="btnReset" type="button">三角形を戻す</button>
         </div>
       </div>
 
-      <div class="svg-wrapper">
+      <div class="stage-wrapper" id="stageWrapper">
+        <div class="stage-grid" id="stageGrid"></div>
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <img id="capturedPhoto" alt="撮影した問題画像">
+
+        <div id="cameraControlsBar">
+          <button class="btn-shutter" id="btnShutter" type="button">📸 撮影する</button>
+          <button class="btn-cam-cancel" id="btnCamCancel" type="button">キャンセル</button>
+        </div>
+
         <svg id="scene" viewBox="0 0 800 450" role="img" aria-label="等積変形の操作画面">
           <!-- Infinite parallel lines (base extension & parallel through opposite vertex) -->
           <g id="parallelLinesGroup" style="display: none;">
-            <line id="extBaseLine" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="8,6" opacity="0.75"/>
-            <line id="extOppLine" stroke="#e11d48" stroke-width="2.5" opacity="0.9"/>
-            <!-- Parallel marks >> -->
-            <g id="marksBase" stroke="#2563eb" stroke-width="2" fill="none"></g>
-            <g id="marksOpp" stroke="#e11d48" stroke-width="2" fill="none"></g>
+            <line id="extBaseLine" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="8,6" opacity="0.85"/>
+            <line id="extOppLine" stroke="#e11d48" stroke-width="2.8" opacity="0.95"/>
+            <g id="marksBase" stroke="#2563eb" stroke-width="2.2" fill="none"></g>
+            <g id="marksOpp" stroke="#e11d48" stroke-width="2.2" fill="none"></g>
           </g>
 
           <!-- Height auxiliary line & right angle mark -->
@@ -369,38 +442,38 @@
           </g>
 
           <!-- Triangle Fill -->
-          <polygon id="triFill" fill="rgba(37, 99, 235, 0.16)" stroke="none"/>
+          <polygon id="triFill" fill="rgba(37, 99, 235, 0.18)" stroke="none"/>
 
           <!-- Triangle Visible Edges -->
-          <line id="edge0" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-          <line id="edge1" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
-          <line id="edge2" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <line id="edge0" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+          <line id="edge1" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+          <line id="edge2" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
 
-          <!-- Triangle Edge Hit Areas (for easy tapping) -->
+          <!-- Triangle Edge Hit Areas -->
           <line id="hitEdge0" class="edge-hit" data-edge="0"/>
           <line id="hitEdge1" class="edge-hit" data-edge="1"/>
           <line id="hitEdge2" class="edge-hit" data-edge="2"/>
 
-          <!-- Vertices (A, B, C) -->
+          <!-- Vertices A, B, C -->
           <g id="vertexGroup0">
-            <circle id="ptOuter0" r="15" fill="rgba(37, 99, 235, 0.18)"/>
+            <circle id="ptOuter0" r="15" fill="rgba(37, 99, 235, 0.22)"/>
             <circle id="pt0" r="9" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
-            <text id="lbl0" font-size="20" font-weight="800" fill="#1e293b" text-anchor="middle" dominant-baseline="central">A</text>
-            <circle id="hitPt0" class="drag-handle" data-pt="0" r="30" fill="transparent"/>
+            <text id="lbl0" font-size="20" font-weight="800" fill="#1e293b" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="middle" dominant-baseline="central">A</text>
+            <circle id="hitPt0" class="drag-handle" data-pt="0" r="32" fill="transparent"/>
           </g>
 
           <g id="vertexGroup1">
-            <circle id="ptOuter1" r="15" fill="rgba(37, 99, 235, 0.18)"/>
+            <circle id="ptOuter1" r="15" fill="rgba(37, 99, 235, 0.22)"/>
             <circle id="pt1" r="9" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
-            <text id="lbl1" font-size="20" font-weight="800" fill="#1e293b" text-anchor="middle" dominant-baseline="central">B</text>
-            <circle id="hitPt1" class="drag-handle" data-pt="1" r="30" fill="transparent"/>
+            <text id="lbl1" font-size="20" font-weight="800" fill="#1e293b" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="middle" dominant-baseline="central">B</text>
+            <circle id="hitPt1" class="drag-handle" data-pt="1" r="32" fill="transparent"/>
           </g>
 
           <g id="vertexGroup2">
-            <circle id="ptOuter2" r="15" fill="rgba(37, 99, 235, 0.18)"/>
+            <circle id="ptOuter2" r="15" fill="rgba(37, 99, 235, 0.22)"/>
             <circle id="pt2" r="9" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
-            <text id="lbl2" font-size="20" font-weight="800" fill="#1e293b" text-anchor="middle" dominant-baseline="central">C</text>
-            <circle id="hitPt2" class="drag-handle" data-pt="2" r="30" fill="transparent"/>
+            <text id="lbl2" font-size="20" font-weight="800" fill="#1e293b" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="middle" dominant-baseline="central">C</text>
+            <circle id="hitPt2" class="drag-handle" data-pt="2" r="32" fill="transparent"/>
           </g>
         </svg>
       </div>
@@ -416,26 +489,25 @@
   <script>
     (function () {
       const svg = document.getElementById('scene');
-      const triFill = document.getElementById('triFill');
-      const edges = [
-        document.getElementById('edge0'),
-        document.getElementById('edge1'),
-        document.getElementById('edge2')
-      ];
-      const hitEdges = [
-        document.getElementById('hitEdge0'),
-        document.getElementById('hitEdge1'),
-        document.getElementById('hitEdge2')
-      ];
-      // edgeIndex -> [vertexA, vertexB, oppositeVertex]
-      const EDGE_MAP = [
-        [0, 1, 2], // AB (opp: C)
-        [1, 2, 0], // BC (opp: A)
-        [2, 0, 1]  // CA (opp: B)
-      ];
-      const EDGE_NAMES = ['辺 AB', '辺 BC', '辺 CA'];
-      const PT_NAMES = ['A', 'B', 'C'];
+      const stageGrid = document.getElementById('stageGrid');
+      const cameraVideo = document.getElementById('cameraVideo');
+      const capturedPhoto = document.getElementById('capturedPhoto');
+      const cameraControlsBar = document.getElementById('cameraControlsBar');
 
+      const btnCamera = document.getElementById('btnCamera');
+      const btnUpload = document.getElementById('btnUpload');
+      const fileInput = document.getElementById('fileInput');
+      const btnShutter = document.getElementById('btnShutter');
+      const btnCamCancel = document.getElementById('btnCamCancel');
+
+      const photoBar = document.getElementById('photoBar');
+      const sliderOpacity = document.getElementById('sliderOpacity');
+      const opacityVal = document.getElementById('opacityVal');
+      const btnClearPhoto = document.getElementById('btnClearPhoto');
+
+      const triFill = document.getElementById('triFill');
+      const edges = [0, 1, 2].map(i => document.getElementById(`edge${i}`));
+      const hitEdges = [0, 1, 2].map(i => document.getElementById(`hitEdge${i}`));
       const ptEls = [0, 1, 2].map(i => ({
         outer: document.getElementById(`ptOuter${i}`),
         dot: document.getElementById(`pt${i}`),
@@ -460,25 +532,34 @@
       const btnReset = document.getElementById('btnReset');
       const btnSound = document.getElementById('btnSound');
 
-      const DEFAULT_PTS = [
-        { x: 350, y: 140 }, // A
-        { x: 240, y: 330 }, // B
-        { x: 540, y: 310 }  // C
+      const EDGE_MAP = [
+        [0, 1, 2], // AB (opp: C)
+        [1, 2, 0], // BC (opp: A)
+        [2, 0, 1]  // CA (opp: B)
       ];
+      const EDGE_NAMES = ['辺 AB', '辺 BC', '辺 CA'];
+      const PT_NAMES = ['A', 'B', 'C'];
+
+      const DEFAULT_PTS = [
+        { x: 350, y: 140 },
+        { x: 240, y: 330 },
+        { x: 540, y: 310 }
+      ];
+
+      let mediaStream = null;
 
       const state = {
         pts: DEFAULT_PTS.map(p => ({ ...p })),
-        selectedEdge: null, // 0, 1, 2 or null
+        selectedEdge: null,
         parallelActive: false,
         showHeight: true,
         soundOn: true,
         draggingPt: null,
-        // Stored unit vector & base/opposite anchor when parallel mode is active
         baseUx: 1,
         baseUy: 0,
         oppAnchor: { x: 0, y: 0 },
         oppIdx: null,
-        baseIndices: null
+        cameraOpen: false
       };
 
       // Web Audio API
@@ -490,9 +571,7 @@
             const Ctx = window.AudioContext || window.webkitAudioContext;
             audioCtx = new Ctx();
           }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = type;
@@ -506,25 +585,120 @@
         } catch (e) {}
       }
 
-      // Compute segment endpoints spanning across viewBox [0..800, 0..450]
-      function getInfiniteLineEndpoints(px, py, ux, uy) {
-        const L = 1200;
-        return {
-          x1: px - ux * L,
-          y1: py - uy * L,
-          x2: px + ux * L,
-          y2: py + uy * L
-        };
+      // Camera helpers
+      function stopCamera() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        cameraVideo.srcObject = null;
+        cameraVideo.style.display = 'none';
+        cameraControlsBar.style.display = 'none';
+        btnCamera.classList.remove('active');
+        svg.style.display = 'block';
+        state.cameraOpen = false;
       }
 
-      // Build SVG polyline string for >> parallel mark at (cx, cy) along (ux, uy)
+      async function openCamera() {
+        if (state.cameraOpen) {
+          stopCamera();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert('このブラウザではカメラに直接アクセスできません。「🖼️ 画像を選ぶ」から撮影または選択してください。');
+          return;
+        }
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          cameraVideo.srcObject = mediaStream;
+          capturedPhoto.style.display = 'none';
+          cameraVideo.style.display = 'block';
+          cameraControlsBar.style.display = 'flex';
+          svg.style.display = 'none';
+          btnCamera.classList.add('active');
+          state.cameraOpen = true;
+          playTone(520, 0.06);
+        } catch (err) {
+          alert('カメラの起動が許可されませんでした。ブラウザの設定を確認するか、「🖼️ 画像を選ぶ」をご利用ください。');
+        }
+      }
+
+      function takeSnapshot() {
+        if (!cameraVideo.videoWidth) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = cameraVideo.videoWidth;
+        canvas.height = cameraVideo.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        stopCamera();
+        showBackgroundPhoto(dataUrl);
+        playTone(880, 0.08, 'sine', 0.08);
+      }
+
+      function showBackgroundPhoto(src) {
+        capturedPhoto.src = src;
+        capturedPhoto.style.display = 'block';
+        capturedPhoto.style.opacity = sliderOpacity.value / 100;
+        stageGrid.style.display = 'none';
+        photoBar.style.display = 'flex';
+      }
+
+      function clearBackgroundPhoto() {
+        capturedPhoto.src = '';
+        capturedPhoto.style.display = 'none';
+        stageGrid.style.display = 'block';
+        photoBar.style.display = 'none';
+        fileInput.value = '';
+        playTone(360, 0.06);
+      }
+
+      btnCamera.addEventListener('click', openCamera);
+      btnShutter.addEventListener('click', takeSnapshot);
+      btnCamCancel.addEventListener('click', () => {
+        stopCamera();
+        playTone(380, 0.06);
+      });
+
+      btnUpload.addEventListener('click', () => {
+        stopCamera();
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          showBackgroundPhoto(ev.target.result);
+          playTone(660, 0.08);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      sliderOpacity.addEventListener('input', () => {
+        const v = sliderOpacity.value;
+        opacityVal.textContent = `${v}%`;
+        capturedPhoto.style.opacity = v / 100;
+      });
+
+      btnClearPhoto.addEventListener('click', clearBackgroundPhoto);
+
+      // Geometry helpers
+      function getInfiniteLineEndpoints(px, py, ux, uy) {
+        const L = 1200;
+        return { x1: px - ux * L, y1: py - uy * L, x2: px + ux * L, y2: py + uy * L };
+      }
+
       function buildParallelMarks(groupEl, cx, cy, ux, uy, color) {
         const nx = -uy;
         const ny = ux;
         const size = 7;
-        const offsets = [-5, 5];
         groupEl.innerHTML = '';
-        offsets.forEach(off => {
+        [-5, 5].forEach(off => {
           const ox = cx + ux * off;
           const oy = cy + uy * off;
           const p1x = ox - ux * size + nx * size;
@@ -546,11 +720,9 @@
         const [p0, p1, p2] = state.pts;
         triFill.setAttribute('points', `${p0.x},${p0.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`);
 
-        // Centroid for outward label placement
         const cx = (p0.x + p1.x + p2.x) / 3;
         const cy = (p0.y + p1.y + p2.y) / 3;
 
-        // Edges
         EDGE_MAP.forEach(([i, j], eIdx) => {
           const a = state.pts[i];
           const b = state.pts[j];
@@ -558,7 +730,6 @@
           edges[eIdx].setAttribute('y1', a.y);
           edges[eIdx].setAttribute('x2', b.x);
           edges[eIdx].setAttribute('y2', b.y);
-
           hitEdges[eIdx].setAttribute('x1', a.x);
           hitEdges[eIdx].setAttribute('y1', a.y);
           hitEdges[eIdx].setAttribute('x2', b.x);
@@ -568,18 +739,16 @@
             edges[eIdx].setAttribute('stroke', '#2563eb');
             edges[eIdx].setAttribute('stroke-width', '6');
           } else {
-            edges[eIdx].setAttribute('stroke', '#334155');
-            edges[eIdx].setAttribute('stroke-width', '3');
+            edges[eIdx].setAttribute('stroke', '#1e293b');
+            edges[eIdx].setAttribute('stroke-width', '3.2');
           }
         });
 
-        // Parallel lines & height auxiliary line
         if (state.parallelActive && state.selectedEdge !== null) {
           const [bi, bj, oi] = EDGE_MAP[state.selectedEdge];
           const bA = state.pts[bi];
           const bB = state.pts[bj];
           const opp = state.pts[oi];
-
           const ux = state.baseUx;
           const uy = state.baseUy;
 
@@ -595,15 +764,10 @@
           extOppLine.setAttribute('x2', oppEnd.x2);
           extOppLine.setAttribute('y2', oppEnd.y2);
 
-          // Place >> marks slightly offset from midpoints
-          const baseMidX = (bA.x + bB.x) / 2;
-          const baseMidY = (bA.y + bB.y) / 2;
-          buildParallelMarks(marksBase, baseMidX, baseMidY, ux, uy, '#2563eb');
+          buildParallelMarks(marksBase, (bA.x + bB.x) / 2, (bA.y + bB.y) / 2, ux, uy, '#2563eb');
           buildParallelMarks(marksOpp, opp.x + ux * 110, opp.y + uy * 110, ux, uy, '#e11d48');
-
           parallelLinesGroup.style.display = 'inline';
 
-          // Height perpendicular foot H from opp onto line through bA in direction (ux, uy)
           const t = (opp.x - bA.x) * ux + (opp.y - bA.y) * uy;
           const hx = bA.x + t * ux;
           const hy = bA.y + t * uy;
@@ -614,7 +778,6 @@
             heightLine.setAttribute('x2', hx);
             heightLine.setAttribute('y2', hy);
 
-            // Right angle mark
             const dx = opp.x - hx;
             const dy = opp.y - hy;
             const dist = Math.hypot(dx, dy);
@@ -622,10 +785,10 @@
               const vx = dx / dist;
               const vy = dy / dist;
               const sz = 12;
-              const pA = `${hx + vx * sz},${hy + vy * sz}`;
-              const pB = `${hx + vx * sz + ux * sz},${hy + vy * sz + uy * sz}`;
-              const pC = `${hx + ux * sz},${hy + uy * sz}`;
-              rightAngleMark.setAttribute('points', `${pA} ${pB} ${pC}`);
+              rightAngleMark.setAttribute(
+                'points',
+                `${hx + vx * sz},${hy + vy * sz} ${hx + vx * sz + ux * sz},${hy + vy * sz + uy * sz} ${hx + ux * sz},${hy + uy * sz}`
+              );
               rightAngleMark.style.display = 'inline';
             } else {
               rightAngleMark.style.display = 'none';
@@ -639,7 +802,6 @@
           heightGroup.style.display = 'none';
         }
 
-        // Vertices
         state.pts.forEach((p, i) => {
           const el = ptEls[i];
           el.outer.setAttribute('cx', p.x);
@@ -649,9 +811,8 @@
           el.hit.setAttribute('cx', p.x);
           el.hit.setAttribute('cy', p.y);
 
-          // Label offset outward from centroid
-          let dx = p.x - cx;
-          let dy = p.y - cy;
+          const dx = p.x - cx;
+          const dy = p.y - cy;
           const len = Math.hypot(dx, dy) || 1;
           el.lbl.setAttribute('x', p.x + (dx / len) * 26);
           el.lbl.setAttribute('y', p.y + (dy / len) * 26);
@@ -665,36 +826,33 @@
               el.hit.classList.add('drag-handle');
             } else {
               el.dot.setAttribute('fill', '#64748b');
-              el.outer.setAttribute('fill', 'rgba(100, 116, 139, 0.14)');
+              el.outer.setAttribute('fill', 'rgba(100, 116, 139, 0.16)');
               el.lbl.setAttribute('fill', '#475569');
               el.hit.classList.remove('drag-handle');
               el.hit.classList.add('vertex-locked');
             }
           } else {
             el.dot.setAttribute('fill', '#2563eb');
-            el.outer.setAttribute('fill', 'rgba(37, 99, 235, 0.18)');
+            el.outer.setAttribute('fill', 'rgba(37, 99, 235, 0.22)');
             el.lbl.setAttribute('fill', '#1e293b');
             el.hit.classList.remove('vertex-locked');
             el.hit.classList.add('drag-handle');
           }
         });
 
-        // Update button & guide text
         if (state.parallelActive) {
           btnParallel.disabled = false;
           btnParallel.textContent = '解除';
           btnParallel.classList.add('unlock');
           guideBar.classList.add('locked');
-          const oppName = PT_NAMES[state.oppIdx];
-          const edgeName = EDGE_NAMES[state.selectedEdge];
-          guideText.innerHTML = `<strong>${edgeName}</strong> に平行な線を引きました！赤い頂点 <strong>${oppName}</strong> は平行線上だけを動かせます。`;
+          guideText.innerHTML = `<strong>${EDGE_NAMES[state.selectedEdge]}</strong> に平行な線を引きました！赤い頂点 <strong>${PT_NAMES[state.oppIdx]}</strong> は平行線上だけを動かせます。`;
         } else {
           btnParallel.classList.remove('unlock');
           btnParallel.textContent = '平行線を引く';
           btnParallel.disabled = (state.selectedEdge === null);
           guideBar.classList.remove('locked');
           if (state.selectedEdge === null) {
-            guideText.innerHTML = `頂点 <strong>A, B, C</strong> は自由に動かせます。底辺にしたい<strong>辺をタップ</strong>して選び、「<strong>平行線を引く</strong>」を押してみよう！`;
+            guideText.innerHTML = `頂点 <strong>A, B, C</strong> を問題に重ねよう。底辺にしたい<strong>辺をタップ</strong>して選び、「<strong>平行線を引く</strong>」を押してみよう！`;
           } else {
             guideText.innerHTML = `<strong>${EDGE_NAMES[state.selectedEdge]}</strong> を選択中。「<strong>平行線を引く</strong>」を押してみよう！`;
           }
@@ -710,18 +868,16 @@
         return pt.matrixTransform(ctm.inverse());
       }
 
-      // Edge click / tap selection
       hitEdges.forEach((hitEl, eIdx) => {
         hitEl.addEventListener('pointerdown', (e) => {
           if (state.parallelActive) return;
           e.stopPropagation();
           state.selectedEdge = (state.selectedEdge === eIdx) ? null : eIdx;
-          playTone(state.selectedEdge !== null ? 520 : 380, 0.06, 'sine', 0.06);
+          playTone(state.selectedEdge !== null ? 520 : 380, 0.06);
           render();
         });
       });
 
-      // Vertex drag
       ptEls.forEach((el, i) => {
         el.hit.addEventListener('pointerdown', (e) => {
           e.preventDefault();
@@ -741,36 +897,26 @@
         const p = getSvgPoint(e.clientX, e.clientY);
 
         if (state.parallelActive) {
-          // Project onto the parallel line passing through oppAnchor along (baseUx, baseUy)
           const dx = p.x - state.oppAnchor.x;
           const dy = p.y - state.oppAnchor.y;
           const t = dx * state.baseUx + dy * state.baseUy;
           let nx = state.oppAnchor.x + t * state.baseUx;
           let ny = state.oppAnchor.y + t * state.baseUy;
 
-          // Keep inside visible canvas area loosely
           if (nx < 30 || nx > 770 || ny < 30 || ny > 420) {
-            const clampedT = t;
-            const step = t > 0 ? -1 : 1;
-            let bestT = t;
-            // Find closest valid point on line within [30..770, 30..420]
             let low = Math.min(0, t), high = Math.max(0, t);
             for (let k = 0; k < 12; k++) {
               const mid = (low + high) / 2;
               const mx = state.oppAnchor.x + mid * state.baseUx;
               const my = state.oppAnchor.y + mid * state.baseUy;
               const inside = (mx >= 30 && mx <= 770 && my >= 30 && my <= 420);
-              if (t >= 0) {
-                if (inside) low = mid; else high = mid;
-              } else {
-                if (inside) high = mid; else low = mid;
-              }
+              if (t >= 0) { if (inside) low = mid; else high = mid; }
+              else { if (inside) high = mid; else low = mid; }
             }
-            bestT = (t >= 0) ? low : high;
+            const bestT = (t >= 0) ? low : high;
             nx = state.oppAnchor.x + bestT * state.baseUx;
             ny = state.oppAnchor.y + bestT * state.baseUy;
           }
-
           state.pts[state.draggingPt] = { x: nx, y: ny };
         } else {
           state.pts[state.draggingPt] = {
@@ -785,10 +931,9 @@
         if (state.draggingPt === null) return;
         ptEls[state.draggingPt].hit.classList.remove('dragging');
         state.draggingPt = null;
-        playTone(660, 0.06, 'sine', 0.05);
+        playTone(660, 0.06);
       });
 
-      // Parallel / Unlock toggle button
       btnParallel.addEventListener('click', () => {
         if (!state.parallelActive) {
           if (state.selectedEdge === null) return;
@@ -802,7 +947,6 @@
 
           state.baseUx = dx / len;
           state.baseUy = dy / len;
-          state.baseIndices = [bi, bj];
           state.oppIdx = oi;
           state.oppAnchor = { ...state.pts[oi] };
           state.parallelActive = true;
@@ -811,13 +955,11 @@
         } else {
           state.parallelActive = false;
           state.oppIdx = null;
-          state.baseIndices = null;
           playTone(440, 0.08);
         }
         render();
       });
 
-      // Height line toggle
       tglHeight.addEventListener('click', () => {
         state.showHeight = !state.showHeight;
         tglHeight.classList.toggle('active', state.showHeight);
@@ -826,18 +968,15 @@
         render();
       });
 
-      // Reset triangle
       btnReset.addEventListener('click', () => {
         state.pts = DEFAULT_PTS.map(p => ({ ...p }));
         state.selectedEdge = null;
         state.parallelActive = false;
         state.oppIdx = null;
-        state.baseIndices = null;
         playTone(392, 0.07);
         render();
       });
 
-      // Sound toggle
       btnSound.addEventListener('click', () => {
         state.soundOn = !state.soundOn;
         btnSound.textContent = state.soundOn ? '🔊 音 ON' : '🔇 音 OFF';
@@ -845,7 +984,6 @@
         if (state.soundOn) playTone(587.33, 0.08);
       });
 
-      // Initial render
       render();
     })();
   </script>
