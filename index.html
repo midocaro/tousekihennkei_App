@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>等積変形インタラクティブラボ v1.0</title>
+  <title>等積変形インタラクティブラボ v1.1</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -38,17 +38,17 @@
       width: 100%;
       max-width: 980px;
       margin: 0 auto;
-      padding: 16px 16px 84px 16px;
+      padding: 14px 14px 80px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     /* Header */
     .app-header {
       background: var(--card);
       border-radius: 16px;
-      padding: 14px 20px;
+      padding: 12px 18px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
@@ -66,7 +66,7 @@
 
     .app-title {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: var(--text);
       letter-spacing: 0.02em;
@@ -110,59 +110,6 @@
       cursor: not-allowed;
     }
 
-    /* Stats panel */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 12px 14px;
-      box-shadow: var(--shadow);
-      text-align: center;
-      border-top: 4px solid var(--primary);
-      transition: transform 0.15s ease;
-    }
-
-    .stat-card.height-card {
-      border-top-color: var(--height-color);
-    }
-
-    .stat-card.area-card {
-      border-top-color: var(--accent);
-      background: linear-gradient(180deg, #fff 0%, #fff1f2 100%);
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .stat-value {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stat-card.area-card .stat-value {
-      color: var(--accent);
-    }
-
-    .stat-card.height-card .stat-value {
-      color: var(--height-color);
-    }
-
-    .stat-hidden .stat-value {
-      color: #cbd5e1 !important;
-      letter-spacing: 0.1em;
-    }
-
     /* Canvas Card */
     .canvas-card {
       background: var(--card);
@@ -171,7 +118,7 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .guide-bar {
@@ -180,10 +127,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: var(--text);
       background: #f8fafc;
-      padding: 8px 14px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
@@ -192,110 +139,79 @@
       color: var(--primary);
     }
 
-    .svg-wrapper {
-      width: 100%;
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      touch-action: none;
-      user-select: none;
+    .guide-bar.locked {
+      background: #fff1f2;
+      border-color: #fecdd3;
     }
 
-    svg#scene {
-      width: 100%;
-      height: auto;
-      display: block;
-      aspect-ratio: 16 / 9;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
-      background-size: 40px 40px;
+    .guide-bar.locked strong {
+      color: var(--accent);
     }
 
-    .drag-handle {
-      cursor: grab;
-      transition: r 0.15s ease;
-    }
-    .drag-handle:active, .drag-handle.dragging {
-      cursor: grabbing;
-    }
-
-    /* Controls */
-    .controls-panel {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px 20px;
-      box-shadow: var(--shadow);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .control-title {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .slider-row label {
-      min-width: 74px;
-    }
-
-    .slider-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .slider-val {
-      min-width: 48px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      color: var(--primary);
-    }
-
-    .toggle-row {
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      color: #f8fafc;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.unlock {
+      background: var(--accent);
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.25);
+    }
+
+    .btn-primary.unlock:hover {
+      background: #be123c;
     }
 
     .toggle-btn {
       border: 1.5px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .toggle-btn.active {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary);
+      background: #d1fae5;
+      border-color: var(--height-color);
+      color: #065f46;
     }
 
     .action-btn {
@@ -323,15 +239,45 @@
       color: #166534;
     }
 
-    .formula-bar {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
+    .svg-wrapper {
+      width: 100%;
+      position: relative;
       border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-align: center;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      touch-action: none;
+      user-select: none;
+    }
+
+    svg#scene {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .edge-hit {
+      cursor: pointer;
+      stroke: transparent;
+      stroke-width: 28;
+      stroke-linecap: round;
+    }
+
+    .drag-handle {
+      cursor: grab;
+    }
+
+    .drag-handle:active, .drag-handle.dragging {
+      cursor: grabbing;
+    }
+
+    .vertex-locked {
+      cursor: default;
     }
 
     /* Fixed Footer Banner (Outside zoom-container) */
@@ -360,16 +306,6 @@
       text-decoration: underline;
     }
 
-    @keyframes pulsePop {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-      100% { transform: scale(1); }
-    }
-
-    .pulse-pop {
-      animation: pulsePop 0.35s ease;
-    }
-
     @media (max-width: 720px) {
       #zoom-container {
         padding: 10px 10px 76px 10px;
@@ -377,14 +313,9 @@
       .app-title {
         font-size: 1.1rem;
       }
-      .controls-panel {
-        grid-template-columns: 1fr;
-      }
-      .stat-value {
-        font-size: 1.25rem;
-      }
-      .stat-label {
-        font-size: 0.72rem;
+      .btn-primary {
+        padding: 9px 14px;
+        font-size: 0.9rem;
       }
     }
   </style>
@@ -394,7 +325,7 @@
     <header class="app-header">
       <div class="title-group">
         <h1 class="app-title">等積変形インタラクティブラボ</h1>
-        <span class="version-badge">v1.0</span>
+        <span class="version-badge">v1.1</span>
       </div>
       <nav class="mode-tabs" aria-label="学習モード">
         <button class="mode-tab active" type="button">① 発見モード</button>
@@ -404,125 +335,76 @@
       </nav>
     </header>
 
-    <section class="stats-grid" aria-label="数値表示">
-      <div class="stat-card" id="cardBase">
-        <div class="stat-label">底辺 BC</div>
-        <div class="stat-value" id="valBase">6 cm</div>
-      </div>
-      <div class="stat-card height-card" id="cardHeight">
-        <div class="stat-label">高さ（平行線の幅）</div>
-        <div class="stat-value" id="valHeight">4 cm</div>
-      </div>
-      <div class="stat-card area-card" id="cardArea">
-        <div class="stat-label">△ABC の面積</div>
-        <div class="stat-value" id="valArea">12.0 cm²</div>
-      </div>
-    </section>
-
     <main class="canvas-card">
-      <div class="guide-bar">
-        <span>赤い頂点 <strong>A</strong> を平行線 <strong>ℓ</strong> 上で左右にドラッグしてみよう！</span>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <button class="action-btn" id="btnSnapshot" type="button">今の形を比べる</button>
-          <button class="action-btn" id="btnClearGhosts" type="button">比較を消す</button>
+      <div class="guide-bar" id="guideBar">
+        <span id="guideText">頂点 <strong>A, B, C</strong> は自由に動かせます。底辺にしたい<strong>辺をタップ</strong>して選び、「<strong>平行線を引く</strong>」を押してみよう！</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="btn-primary" id="btnParallel" type="button" disabled>平行線を引く</button>
+          <button class="toggle-btn active" id="tglHeight" type="button">高さの補助線：ON</button>
+        </div>
+        <div class="tool-group">
+          <button class="action-btn" id="btnReset" type="button">元の形に戻す</button>
           <button class="action-btn sound-on" id="btnSound" type="button">🔊 音 ON</button>
         </div>
       </div>
 
       <div class="svg-wrapper">
-        <svg id="scene" viewBox="0 0 800 450" role="img" aria-label="平行線と三角形の等積変形図">
-          <defs>
-            <marker id="arrowParallel" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 1 2 L 6 5 L 1 8" fill="none" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </marker>
-          </defs>
-
-          <!-- Parallel Lines -->
-          <line id="lineL" x1="20" y1="120" x2="780" y2="120" stroke="#334155" stroke-width="2.5"/>
-          <line id="lineM" x1="20" y1="320" x2="780" y2="320" stroke="#334155" stroke-width="2.5"/>
-
-          <!-- Line Labels -->
-          <text id="labelL" x="30" y="108" font-size="22" font-style="italic" font-weight="700" fill="#334155">ℓ</text>
-          <text id="labelM" x="30" y="346" font-size="20" font-style="italic" font-weight="700" fill="#334155">m</text>
-
-          <!-- Parallel Marks (>>) -->
-          <g id="marksL" stroke="#334155" stroke-width="2" fill="none">
-            <polyline points="710,113 720,120 710,127"/>
-            <polyline points="720,113 730,120 720,127"/>
-          </g>
-          <g id="marksM" stroke="#334155" stroke-width="2" fill="none">
-            <polyline points="710,313 720,320 710,327"/>
-            <polyline points="720,313 730,320 720,327"/>
+        <svg id="scene" viewBox="0 0 800 450" role="img" aria-label="等積変形の操作画面">
+          <!-- Infinite parallel lines (base extension & parallel through opposite vertex) -->
+          <g id="parallelLinesGroup" style="display: none;">
+            <line id="extBaseLine" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="8,6" opacity="0.75"/>
+            <line id="extOppLine" stroke="#e11d48" stroke-width="2.5" opacity="0.9"/>
+            <!-- Parallel marks >> -->
+            <g id="marksBase" stroke="#2563eb" stroke-width="2" fill="none"></g>
+            <g id="marksOpp" stroke="#e11d48" stroke-width="2" fill="none"></g>
           </g>
 
-          <!-- Ghost Triangles (for comparison) -->
-          <g id="ghostLayer"></g>
-
-          <!-- Main Triangle Fill -->
-          <polygon id="triMain" points="400,120 250,320 550,320" fill="rgba(37, 99, 235, 0.22)" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
-
-          <!-- Extension line when obtuse -->
-          <line id="extLine" x1="250" y1="320" x2="250" y2="320" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,5" visibility="hidden"/>
-
-          <!-- Height Auxiliary Line & Right Angle -->
-          <g id="heightGroup">
-            <line id="heightLine" x1="400" y1="120" x2="400" y2="320" stroke="#059669" stroke-width="2.5" stroke-dasharray="7,5"/>
-            <polyline id="rightAngleMark" points="400,305 415,305 415,320" fill="none" stroke="#059669" stroke-width="2"/>
-            <rect id="heightLabelBg" x="408" y="206" width="58" height="26" rx="6" fill="rgba(255,255,255,0.9)" stroke="#a7f3d0"/>
-            <text id="heightLabel" x="437" y="224" font-size="14" font-weight="700" fill="#059669" text-anchor="middle">4 cm</text>
+          <!-- Height auxiliary line & right angle mark -->
+          <g id="heightGroup" style="display: none;">
+            <line id="heightLine" stroke="#059669" stroke-width="2.5" stroke-dasharray="6,5"/>
+            <polyline id="rightAngleMark" fill="none" stroke="#059669" stroke-width="2.2"/>
           </g>
 
-          <!-- Base Highlight -->
-          <line id="baseSegment" x1="250" y1="320" x2="550" y2="320" stroke="#2563eb" stroke-width="5.5" stroke-linecap="round"/>
-          <rect id="baseLabelBg" x="371" y="330" width="58" height="26" rx="6" fill="rgba(255,255,255,0.95)" stroke="#bfdbfe"/>
-          <text id="baseLabel" x="400" y="348" font-size="14" font-weight="700" fill="#2563eb" text-anchor="middle">6 cm</text>
+          <!-- Triangle Fill -->
+          <polygon id="triFill" fill="rgba(37, 99, 235, 0.16)" stroke="none"/>
 
-          <!-- Fixed Points B and C -->
-          <circle id="ptB" cx="250" cy="320" r="6" fill="#2563eb"/>
-          <text id="lblB" x="235" y="344" font-size="19" font-weight="800" fill="#1e293b">B</text>
+          <!-- Triangle Visible Edges -->
+          <line id="edge0" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <line id="edge1" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <line id="edge2" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
 
-          <circle id="ptC" cx="550" cy="320" r="6" fill="#2563eb"/>
-          <text id="lblC" x="556" y="344" font-size="19" font-weight="800" fill="#1e293b">C</text>
+          <!-- Triangle Edge Hit Areas (for easy tapping) -->
+          <line id="hitEdge0" class="edge-hit" data-edge="0"/>
+          <line id="hitEdge1" class="edge-hit" data-edge="1"/>
+          <line id="hitEdge2" class="edge-hit" data-edge="2"/>
 
-          <!-- Draggable Point A (large invisible hit area + visible handle) -->
-          <g id="vertexA">
-            <circle id="ptAOuter" cx="400" cy="120" r="14" fill="rgba(225, 29, 72, 0.2)"/>
-            <circle id="ptA" cx="400" cy="120" r="9" fill="#e11d48" stroke="#ffffff" stroke-width="2.5"/>
-            <text id="lblA" x="400" y="96" font-size="20" font-weight="800" fill="#e11d48" text-anchor="middle">A</text>
-            <circle id="ptAHit" class="drag-handle" cx="400" cy="120" r="34" fill="transparent"/>
+          <!-- Vertices (A, B, C) -->
+          <g id="vertexGroup0">
+            <circle id="ptOuter0" r="15" fill="rgba(37, 99, 235, 0.18)"/>
+            <circle id="pt0" r="9" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
+            <text id="lbl0" font-size="20" font-weight="800" fill="#1e293b" text-anchor="middle" dominant-baseline="central">A</text>
+            <circle id="hitPt0" class="drag-handle" data-pt="0" r="30" fill="transparent"/>
+          </g>
+
+          <g id="vertexGroup1">
+            <circle id="ptOuter1" r="15" fill="rgba(37, 99, 235, 0.18)"/>
+            <circle id="pt1" r="9" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
+            <text id="lbl1" font-size="20" font-weight="800" fill="#1e293b" text-anchor="middle" dominant-baseline="central">B</text>
+            <circle id="hitPt1" class="drag-handle" data-pt="1" r="30" fill="transparent"/>
+          </g>
+
+          <g id="vertexGroup2">
+            <circle id="ptOuter2" r="15" fill="rgba(37, 99, 235, 0.18)"/>
+            <circle id="pt2" r="9" fill="#2563eb" stroke="#ffffff" stroke-width="2.5"/>
+            <text id="lbl2" font-size="20" font-weight="800" fill="#1e293b" text-anchor="middle" dominant-baseline="central">C</text>
+            <circle id="hitPt2" class="drag-handle" data-pt="2" r="30" fill="transparent"/>
           </g>
         </svg>
       </div>
-
-      <div class="formula-bar" id="formulaBar">
-        面積 ＝ 底辺 (6 cm) × 高さ (4 cm) ÷ 2 ＝ 12.0 cm²　（頂点 A を動かしても面積は変わりません！）
-      </div>
     </main>
-
-    <section class="controls-panel" aria-label="設定パネル">
-      <div class="control-group">
-        <p class="control-title">補助線・数値の表示（授業での予想用）</p>
-        <div class="toggle-row">
-          <button class="toggle-btn active" id="tglHeight" type="button">高さの線</button>
-          <button class="toggle-btn active" id="tglLengths" type="button">底辺・高さの値</button>
-          <button class="toggle-btn active" id="tglArea" type="button">面積・式</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <p class="control-title">底辺・高さ（平行線の幅）を変更</p>
-        <div class="slider-row">
-          <label for="sliderBase">底辺 BC</label>
-          <input id="sliderBase" type="range" min="2" max="10" step="1" value="6">
-          <span class="slider-val" id="sliderBaseVal">6 cm</span>
-        </div>
-        <div class="slider-row">
-          <label for="sliderHeight">高さ h</label>
-          <input id="sliderHeight" type="range" min="2" max="6" step="1" value="4">
-          <span class="slider-val" id="sliderHeightVal">4 cm</span>
-        </div>
-      </div>
-    </section>
   </div>
 
   <footer class="ksystem-footer">
@@ -534,77 +416,74 @@
   <script>
     (function () {
       const svg = document.getElementById('scene');
-      const lineL = document.getElementById('lineL');
-      const lineM = document.getElementById('lineM');
-      const labelL = document.getElementById('labelL');
-      const labelM = document.getElementById('labelM');
-      const marksL = document.getElementById('marksL');
-      const marksM = document.getElementById('marksM');
+      const triFill = document.getElementById('triFill');
+      const edges = [
+        document.getElementById('edge0'),
+        document.getElementById('edge1'),
+        document.getElementById('edge2')
+      ];
+      const hitEdges = [
+        document.getElementById('hitEdge0'),
+        document.getElementById('hitEdge1'),
+        document.getElementById('hitEdge2')
+      ];
+      // edgeIndex -> [vertexA, vertexB, oppositeVertex]
+      const EDGE_MAP = [
+        [0, 1, 2], // AB (opp: C)
+        [1, 2, 0], // BC (opp: A)
+        [2, 0, 1]  // CA (opp: B)
+      ];
+      const EDGE_NAMES = ['辺 AB', '辺 BC', '辺 CA'];
+      const PT_NAMES = ['A', 'B', 'C'];
 
-      const triMain = document.getElementById('triMain');
-      const ghostLayer = document.getElementById('ghostLayer');
-      const extLine = document.getElementById('extLine');
+      const ptEls = [0, 1, 2].map(i => ({
+        outer: document.getElementById(`ptOuter${i}`),
+        dot: document.getElementById(`pt${i}`),
+        lbl: document.getElementById(`lbl${i}`),
+        hit: document.getElementById(`hitPt${i}`)
+      }));
+
+      const parallelLinesGroup = document.getElementById('parallelLinesGroup');
+      const extBaseLine = document.getElementById('extBaseLine');
+      const extOppLine = document.getElementById('extOppLine');
+      const marksBase = document.getElementById('marksBase');
+      const marksOpp = document.getElementById('marksOpp');
 
       const heightGroup = document.getElementById('heightGroup');
       const heightLine = document.getElementById('heightLine');
       const rightAngleMark = document.getElementById('rightAngleMark');
-      const heightLabelBg = document.getElementById('heightLabelBg');
-      const heightLabel = document.getElementById('heightLabel');
 
-      const baseSegment = document.getElementById('baseSegment');
-      const baseLabelBg = document.getElementById('baseLabelBg');
-      const baseLabel = document.getElementById('baseLabel');
-
-      const ptB = document.getElementById('ptB');
-      const lblB = document.getElementById('lblB');
-      const ptC = document.getElementById('ptC');
-      const lblC = document.getElementById('lblC');
-
-      const ptA = document.getElementById('ptA');
-      const ptAOuter = document.getElementById('ptAOuter');
-      const ptAHit = document.getElementById('ptAHit');
-      const lblA = document.getElementById('lblA');
-
-      const valBase = document.getElementById('valBase');
-      const valHeight = document.getElementById('valHeight');
-      const valArea = document.getElementById('valArea');
-      const cardBase = document.getElementById('cardBase');
-      const cardHeight = document.getElementById('cardHeight');
-      const cardArea = document.getElementById('cardArea');
-      const formulaBar = document.getElementById('formulaBar');
-
-      const sliderBase = document.getElementById('sliderBase');
-      const sliderHeight = document.getElementById('sliderHeight');
-      const sliderBaseVal = document.getElementById('sliderBaseVal');
-      const sliderHeightVal = document.getElementById('sliderHeightVal');
-
+      const guideBar = document.getElementById('guideBar');
+      const guideText = document.getElementById('guideText');
+      const btnParallel = document.getElementById('btnParallel');
       const tglHeight = document.getElementById('tglHeight');
-      const tglLengths = document.getElementById('tglLengths');
-      const tglArea = document.getElementById('tglArea');
-
-      const btnSnapshot = document.getElementById('btnSnapshot');
-      const btnClearGhosts = document.getElementById('btnClearGhosts');
+      const btnReset = document.getElementById('btnReset');
       const btnSound = document.getElementById('btnSound');
 
-      // Coordinate system constants
-      const UNIT = 40; // 1 cm = 40 px
-      const LINE_M_Y = 330;
-      const CENTER_X = 400;
+      const DEFAULT_PTS = [
+        { x: 350, y: 140 }, // A
+        { x: 240, y: 330 }, // B
+        { x: 540, y: 310 }  // C
+      ];
 
       const state = {
-        baseCm: 6,
-        heightCm: 4,
-        ax: 360,
+        pts: DEFAULT_PTS.map(p => ({ ...p })),
+        selectedEdge: null, // 0, 1, 2 or null
+        parallelActive: false,
         showHeight: true,
-        showLengths: true,
-        showArea: true,
         soundOn: true,
-        dragging: false
+        draggingPt: null,
+        // Stored unit vector & base/opposite anchor when parallel mode is active
+        baseUx: 1,
+        baseUy: 0,
+        oppAnchor: { x: 0, y: 0 },
+        oppIdx: null,
+        baseIndices: null
       };
 
       // Web Audio API
       let audioCtx = null;
-      function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08) {
+      function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.07) {
         if (!state.soundOn) return;
         try {
           if (!audioCtx) {
@@ -627,122 +506,198 @@
         } catch (e) {}
       }
 
+      // Compute segment endpoints spanning across viewBox [0..800, 0..450]
+      function getInfiniteLineEndpoints(px, py, ux, uy) {
+        const L = 1200;
+        return {
+          x1: px - ux * L,
+          y1: py - uy * L,
+          x2: px + ux * L,
+          y2: py + uy * L
+        };
+      }
+
+      // Build SVG polyline string for >> parallel mark at (cx, cy) along (ux, uy)
+      function buildParallelMarks(groupEl, cx, cy, ux, uy, color) {
+        const nx = -uy;
+        const ny = ux;
+        const size = 7;
+        const offsets = [-5, 5];
+        groupEl.innerHTML = '';
+        offsets.forEach(off => {
+          const ox = cx + ux * off;
+          const oy = cy + uy * off;
+          const p1x = ox - ux * size + nx * size;
+          const p1y = oy - uy * size + ny * size;
+          const p2x = ox + ux * (size * 0.4);
+          const p2y = oy + uy * (size * 0.4);
+          const p3x = ox - ux * size - nx * size;
+          const p3y = oy - uy * size - ny * size;
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          poly.setAttribute('points', `${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}`);
+          poly.setAttribute('stroke', color);
+          poly.setAttribute('stroke-width', '2.2');
+          poly.setAttribute('fill', 'none');
+          groupEl.appendChild(poly);
+        });
+      }
+
       function render() {
-        const lineLY = LINE_M_Y - state.heightCm * UNIT;
-        const halfBase = (state.baseCm * UNIT) / 2;
-        const bx = CENTER_X - halfBase;
-        const cx = CENTER_X + halfBase;
-        const ax = Math.max(55, Math.min(745, state.ax));
-        state.ax = ax;
+        const [p0, p1, p2] = state.pts;
+        triFill.setAttribute('points', `${p0.x},${p0.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`);
 
-        // Lines & labels
-        lineL.setAttribute('y1', lineLY);
-        lineL.setAttribute('y2', lineLY);
-        labelL.setAttribute('y', lineLY - 12);
-        marksL.setAttribute('transform', `translate(0, ${lineLY - 120})`);
+        // Centroid for outward label placement
+        const cx = (p0.x + p1.x + p2.x) / 3;
+        const cy = (p0.y + p1.y + p2.y) / 3;
 
-        lineM.setAttribute('y1', LINE_M_Y);
-        lineM.setAttribute('y2', LINE_M_Y);
-        labelM.setAttribute('y', LINE_M_Y + 26);
-        marksM.setAttribute('transform', `translate(0, ${LINE_M_Y - 320})`);
+        // Edges
+        EDGE_MAP.forEach(([i, j], eIdx) => {
+          const a = state.pts[i];
+          const b = state.pts[j];
+          edges[eIdx].setAttribute('x1', a.x);
+          edges[eIdx].setAttribute('y1', a.y);
+          edges[eIdx].setAttribute('x2', b.x);
+          edges[eIdx].setAttribute('y2', b.y);
 
-        // Triangle
-        triMain.setAttribute('points', `${ax},${lineLY} ${bx},${LINE_M_Y} ${cx},${LINE_M_Y}`);
+          hitEdges[eIdx].setAttribute('x1', a.x);
+          hitEdges[eIdx].setAttribute('y1', a.y);
+          hitEdges[eIdx].setAttribute('x2', b.x);
+          hitEdges[eIdx].setAttribute('y2', b.y);
 
-        // Base
-        baseSegment.setAttribute('x1', bx);
-        baseSegment.setAttribute('x2', cx);
-        baseSegment.setAttribute('y1', LINE_M_Y);
-        baseSegment.setAttribute('y2', LINE_M_Y);
+          if (state.selectedEdge === eIdx) {
+            edges[eIdx].setAttribute('stroke', '#2563eb');
+            edges[eIdx].setAttribute('stroke-width', '6');
+          } else {
+            edges[eIdx].setAttribute('stroke', '#334155');
+            edges[eIdx].setAttribute('stroke-width', '3');
+          }
+        });
 
-        baseLabelBg.setAttribute('x', CENTER_X - 30);
-        baseLabelBg.setAttribute('y', LINE_M_Y + 12);
-        baseLabel.setAttribute('x', CENTER_X);
-        baseLabel.setAttribute('y', LINE_M_Y + 30);
-        baseLabel.textContent = `${state.baseCm} cm`;
+        // Parallel lines & height auxiliary line
+        if (state.parallelActive && state.selectedEdge !== null) {
+          const [bi, bj, oi] = EDGE_MAP[state.selectedEdge];
+          const bA = state.pts[bi];
+          const bB = state.pts[bj];
+          const opp = state.pts[oi];
 
-        // B & C
-        ptB.setAttribute('cx', bx);
-        ptB.setAttribute('cy', LINE_M_Y);
-        lblB.setAttribute('x', bx - 16);
-        lblB.setAttribute('y', LINE_M_Y + 26);
+          const ux = state.baseUx;
+          const uy = state.baseUy;
 
-        ptC.setAttribute('cx', cx);
-        ptC.setAttribute('cy', LINE_M_Y);
-        lblC.setAttribute('x', cx + 6);
-        lblC.setAttribute('y', LINE_M_Y + 26);
+          const baseEnd = getInfiniteLineEndpoints(bA.x, bA.y, ux, uy);
+          extBaseLine.setAttribute('x1', baseEnd.x1);
+          extBaseLine.setAttribute('y1', baseEnd.y1);
+          extBaseLine.setAttribute('x2', baseEnd.x2);
+          extBaseLine.setAttribute('y2', baseEnd.y2);
 
-        // Vertex A
-        ptA.setAttribute('cx', ax);
-        ptA.setAttribute('cy', lineLY);
-        ptAOuter.setAttribute('cx', ax);
-        ptAOuter.setAttribute('cy', lineLY);
-        ptAHit.setAttribute('cx', ax);
-        ptAHit.setAttribute('cy', lineLY);
-        lblA.setAttribute('x', ax);
-        lblA.setAttribute('y', lineLY - 20);
+          const oppEnd = getInfiniteLineEndpoints(opp.x, opp.y, ux, uy);
+          extOppLine.setAttribute('x1', oppEnd.x1);
+          extOppLine.setAttribute('y1', oppEnd.y1);
+          extOppLine.setAttribute('x2', oppEnd.x2);
+          extOppLine.setAttribute('y2', oppEnd.y2);
 
-        // Extension line if A is outside [bx, cx]
-        if (ax < bx) {
-          extLine.setAttribute('x1', ax);
-          extLine.setAttribute('y1', LINE_M_Y);
-          extLine.setAttribute('x2', bx);
-          extLine.setAttribute('y2', LINE_M_Y);
-          extLine.setAttribute('visibility', 'visible');
-        } else if (ax > cx) {
-          extLine.setAttribute('x1', cx);
-          extLine.setAttribute('y1', LINE_M_Y);
-          extLine.setAttribute('x2', ax);
-          extLine.setAttribute('y2', LINE_M_Y);
-          extLine.setAttribute('visibility', 'visible');
+          // Place >> marks slightly offset from midpoints
+          const baseMidX = (bA.x + bB.x) / 2;
+          const baseMidY = (bA.y + bB.y) / 2;
+          buildParallelMarks(marksBase, baseMidX, baseMidY, ux, uy, '#2563eb');
+          buildParallelMarks(marksOpp, opp.x + ux * 110, opp.y + uy * 110, ux, uy, '#e11d48');
+
+          parallelLinesGroup.style.display = 'inline';
+
+          // Height perpendicular foot H from opp onto line through bA in direction (ux, uy)
+          const t = (opp.x - bA.x) * ux + (opp.y - bA.y) * uy;
+          const hx = bA.x + t * ux;
+          const hy = bA.y + t * uy;
+
+          if (state.showHeight) {
+            heightLine.setAttribute('x1', opp.x);
+            heightLine.setAttribute('y1', opp.y);
+            heightLine.setAttribute('x2', hx);
+            heightLine.setAttribute('y2', hy);
+
+            // Right angle mark
+            const dx = opp.x - hx;
+            const dy = opp.y - hy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 16) {
+              const vx = dx / dist;
+              const vy = dy / dist;
+              const sz = 12;
+              const pA = `${hx + vx * sz},${hy + vy * sz}`;
+              const pB = `${hx + vx * sz + ux * sz},${hy + vy * sz + uy * sz}`;
+              const pC = `${hx + ux * sz},${hy + uy * sz}`;
+              rightAngleMark.setAttribute('points', `${pA} ${pB} ${pC}`);
+              rightAngleMark.style.display = 'inline';
+            } else {
+              rightAngleMark.style.display = 'none';
+            }
+            heightGroup.style.display = 'inline';
+          } else {
+            heightGroup.style.display = 'none';
+          }
         } else {
-          extLine.setAttribute('visibility', 'hidden');
+          parallelLinesGroup.style.display = 'none';
+          heightGroup.style.display = 'none';
         }
 
-        // Height line
-        heightLine.setAttribute('x1', ax);
-        heightLine.setAttribute('y1', lineLY);
-        heightLine.setAttribute('x2', ax);
-        heightLine.setAttribute('y2', LINE_M_Y);
+        // Vertices
+        state.pts.forEach((p, i) => {
+          const el = ptEls[i];
+          el.outer.setAttribute('cx', p.x);
+          el.outer.setAttribute('cy', p.y);
+          el.dot.setAttribute('cx', p.x);
+          el.dot.setAttribute('cy', p.y);
+          el.hit.setAttribute('cx', p.x);
+          el.hit.setAttribute('cy', p.y);
 
-        const markSize = 14;
-        const dir = ax > 700 ? -1 : 1;
-        rightAngleMark.setAttribute(
-          'points',
-          `${ax},${LINE_M_Y - markSize} ${ax + dir * markSize},${LINE_M_Y - markSize} ${ax + dir * markSize},${LINE_M_Y}`
-        );
+          // Label offset outward from centroid
+          let dx = p.x - cx;
+          let dy = p.y - cy;
+          const len = Math.hypot(dx, dy) || 1;
+          el.lbl.setAttribute('x', p.x + (dx / len) * 26);
+          el.lbl.setAttribute('y', p.y + (dy / len) * 26);
 
-        const hMidY = (lineLY + LINE_M_Y) / 2;
-        const hBoxX = ax > 680 ? ax - 68 : ax + 10;
-        heightLabelBg.setAttribute('x', hBoxX);
-        heightLabelBg.setAttribute('y', hMidY - 13);
-        heightLabel.setAttribute('x', hBoxX + 29);
-        heightLabel.setAttribute('y', hMidY + 5);
-        heightLabel.textContent = `${state.heightCm} cm`;
+          if (state.parallelActive) {
+            if (i === state.oppIdx) {
+              el.dot.setAttribute('fill', '#e11d48');
+              el.outer.setAttribute('fill', 'rgba(225, 29, 72, 0.24)');
+              el.lbl.setAttribute('fill', '#e11d48');
+              el.hit.classList.remove('vertex-locked');
+              el.hit.classList.add('drag-handle');
+            } else {
+              el.dot.setAttribute('fill', '#64748b');
+              el.outer.setAttribute('fill', 'rgba(100, 116, 139, 0.14)');
+              el.lbl.setAttribute('fill', '#475569');
+              el.hit.classList.remove('drag-handle');
+              el.hit.classList.add('vertex-locked');
+            }
+          } else {
+            el.dot.setAttribute('fill', '#2563eb');
+            el.outer.setAttribute('fill', 'rgba(37, 99, 235, 0.18)');
+            el.lbl.setAttribute('fill', '#1e293b');
+            el.hit.classList.remove('vertex-locked');
+            el.hit.classList.add('drag-handle');
+          }
+        });
 
-        // Visibility toggles
-        heightGroup.style.display = state.showHeight ? 'inline' : 'none';
-        heightLabelBg.style.display = (state.showHeight && state.showLengths) ? 'inline' : 'none';
-        heightLabel.style.display = (state.showHeight && state.showLengths) ? 'inline' : 'none';
-        baseLabelBg.style.display = state.showLengths ? 'inline' : 'none';
-        baseLabel.style.display = state.showLengths ? 'inline' : 'none';
-
-        const area = (state.baseCm * state.heightCm) / 2;
-        valBase.textContent = state.showLengths ? `${state.baseCm} cm` : '？ cm';
-        valHeight.textContent = state.showLengths ? `${state.heightCm} cm` : '？ cm';
-        valArea.textContent = state.showArea ? `${area.toFixed(1)} cm²` : '？ cm²';
-
-        cardBase.classList.toggle('stat-hidden', !state.showLengths);
-        cardHeight.classList.toggle('stat-hidden', !state.showLengths);
-        cardArea.classList.toggle('stat-hidden', !state.showArea);
-
-        if (state.showArea && state.showLengths) {
-          const shapeType = (ax < bx || ax > cx) ? '鈍角三角形' : (Math.abs(ax - bx) < 4 || Math.abs(ax - cx) < 4 ? '直角三角形' : '鋭角三角形');
-          formulaBar.textContent = `面積 ＝ 底辺 (${state.baseCm} cm) × 高さ (${state.heightCm} cm) ÷ 2 ＝ ${area.toFixed(1)} cm²　［${shapeType}］`;
-        } else if (state.showArea) {
-          formulaBar.textContent = `面積 ＝ ${area.toFixed(1)} cm²　（頂点 A を動かしても変わりません）`;
+        // Update button & guide text
+        if (state.parallelActive) {
+          btnParallel.disabled = false;
+          btnParallel.textContent = '解除';
+          btnParallel.classList.add('unlock');
+          guideBar.classList.add('locked');
+          const oppName = PT_NAMES[state.oppIdx];
+          const edgeName = EDGE_NAMES[state.selectedEdge];
+          guideText.innerHTML = `<strong>${edgeName}</strong> に平行な線を引きました！赤い頂点 <strong>${oppName}</strong> は平行線上だけを動かせます。`;
         } else {
-          formulaBar.textContent = '数値は隠れています。頂点 A を動かして面積がどうなるか予想してみよう！';
+          btnParallel.classList.remove('unlock');
+          btnParallel.textContent = '平行線を引く';
+          btnParallel.disabled = (state.selectedEdge === null);
+          guideBar.classList.remove('locked');
+          if (state.selectedEdge === null) {
+            guideText.innerHTML = `頂点 <strong>A, B, C</strong> は自由に動かせます。底辺にしたい<strong>辺をタップ</strong>して選び、「<strong>平行線を引く</strong>」を押してみよう！`;
+          } else {
+            guideText.innerHTML = `<strong>${EDGE_NAMES[state.selectedEdge]}</strong> を選択中。「<strong>平行線を引く</strong>」を押してみよう！`;
+          }
         }
       }
 
@@ -751,109 +706,143 @@
         pt.x = clientX;
         pt.y = clientY;
         const ctm = svg.getScreenCTM();
-        if (!ctm) return { x: 400, y: 120 };
+        if (!ctm) return { x: 400, y: 225 };
         return pt.matrixTransform(ctm.inverse());
       }
 
-      function startDrag(e) {
-        e.preventDefault();
-        state.dragging = true;
-        ptAHit.classList.add('dragging');
-        playTone(520, 0.05, 'triangle', 0.06);
-      }
+      // Edge click / tap selection
+      hitEdges.forEach((hitEl, eIdx) => {
+        hitEl.addEventListener('pointerdown', (e) => {
+          if (state.parallelActive) return;
+          e.stopPropagation();
+          state.selectedEdge = (state.selectedEdge === eIdx) ? null : eIdx;
+          playTone(state.selectedEdge !== null ? 520 : 380, 0.06, 'sine', 0.06);
+          render();
+        });
+      });
 
-      function moveDrag(e) {
-        if (!state.dragging) return;
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const p = getSvgPoint(clientX, clientY);
-        state.ax = p.x;
-        render();
-      }
+      // Vertex drag
+      ptEls.forEach((el, i) => {
+        el.hit.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (state.parallelActive && i !== state.oppIdx) {
+            playTone(220, 0.06, 'triangle', 0.04);
+            return;
+          }
+          state.draggingPt = i;
+          el.hit.classList.add('dragging');
+          playTone(state.parallelActive ? 600 : 480, 0.05, 'triangle', 0.05);
+        });
+      });
 
-      function endDrag() {
-        if (!state.dragging) return;
-        state.dragging = false;
-        ptAHit.classList.remove('dragging');
-        playTone(660, 0.07, 'sine', 0.06);
-        cardArea.classList.remove('pulse-pop');
-        void cardArea.offsetWidth;
-        cardArea.classList.add('pulse-pop');
-      }
+      window.addEventListener('pointermove', (e) => {
+        if (state.draggingPt === null) return;
+        const p = getSvgPoint(e.clientX, e.clientY);
 
-      ptAHit.addEventListener('mousedown', startDrag);
-      window.addEventListener('mousemove', moveDrag);
-      window.addEventListener('mouseup', endDrag);
+        if (state.parallelActive) {
+          // Project onto the parallel line passing through oppAnchor along (baseUx, baseUy)
+          const dx = p.x - state.oppAnchor.x;
+          const dy = p.y - state.oppAnchor.y;
+          const t = dx * state.baseUx + dy * state.baseUy;
+          let nx = state.oppAnchor.x + t * state.baseUx;
+          let ny = state.oppAnchor.y + t * state.baseUy;
 
-      ptAHit.addEventListener('touchstart', startDrag, { passive: false });
-      window.addEventListener('touchmove', moveDrag, { passive: false });
-      window.addEventListener('touchend', endDrag);
+          // Keep inside visible canvas area loosely
+          if (nx < 30 || nx > 770 || ny < 30 || ny > 420) {
+            const clampedT = t;
+            const step = t > 0 ? -1 : 1;
+            let bestT = t;
+            // Find closest valid point on line within [30..770, 30..420]
+            let low = Math.min(0, t), high = Math.max(0, t);
+            for (let k = 0; k < 12; k++) {
+              const mid = (low + high) / 2;
+              const mx = state.oppAnchor.x + mid * state.baseUx;
+              const my = state.oppAnchor.y + mid * state.baseUy;
+              const inside = (mx >= 30 && mx <= 770 && my >= 30 && my <= 420);
+              if (t >= 0) {
+                if (inside) low = mid; else high = mid;
+              } else {
+                if (inside) high = mid; else low = mid;
+              }
+            }
+            bestT = (t >= 0) ? low : high;
+            nx = state.oppAnchor.x + bestT * state.baseUx;
+            ny = state.oppAnchor.y + bestT * state.baseUy;
+          }
 
-      // Sliders
-      sliderBase.addEventListener('input', () => {
-        state.baseCm = Number(sliderBase.value);
-        sliderBaseVal.textContent = `${state.baseCm} cm`;
-        ghostLayer.innerHTML = '';
+          state.pts[state.draggingPt] = { x: nx, y: ny };
+        } else {
+          state.pts[state.draggingPt] = {
+            x: Math.max(30, Math.min(770, p.x)),
+            y: Math.max(30, Math.min(420, p.y))
+          };
+        }
         render();
       });
 
-      sliderHeight.addEventListener('input', () => {
-        state.heightCm = Number(sliderHeight.value);
-        sliderHeightVal.textContent = `${state.heightCm} cm`;
-        ghostLayer.innerHTML = '';
+      window.addEventListener('pointerup', () => {
+        if (state.draggingPt === null) return;
+        ptEls[state.draggingPt].hit.classList.remove('dragging');
+        state.draggingPt = null;
+        playTone(660, 0.06, 'sine', 0.05);
+      });
+
+      // Parallel / Unlock toggle button
+      btnParallel.addEventListener('click', () => {
+        if (!state.parallelActive) {
+          if (state.selectedEdge === null) return;
+          const [bi, bj, oi] = EDGE_MAP[state.selectedEdge];
+          const bA = state.pts[bi];
+          const bB = state.pts[bj];
+          const dx = bB.x - bA.x;
+          const dy = bB.y - bA.y;
+          const len = Math.hypot(dx, dy);
+          if (len < 1) return;
+
+          state.baseUx = dx / len;
+          state.baseUy = dy / len;
+          state.baseIndices = [bi, bj];
+          state.oppIdx = oi;
+          state.oppAnchor = { ...state.pts[oi] };
+          state.parallelActive = true;
+          playTone(523.25, 0.08);
+          setTimeout(() => playTone(659.25, 0.1), 60);
+        } else {
+          state.parallelActive = false;
+          state.oppIdx = null;
+          state.baseIndices = null;
+          playTone(440, 0.08);
+        }
         render();
       });
 
-      // Toggles
+      // Height line toggle
       tglHeight.addEventListener('click', () => {
         state.showHeight = !state.showHeight;
         tglHeight.classList.toggle('active', state.showHeight);
-        playTone(440, 0.05);
-        render();
-      });
-
-      tglLengths.addEventListener('click', () => {
-        state.showLengths = !state.showLengths;
-        tglLengths.classList.toggle('active', state.showLengths);
+        tglHeight.textContent = state.showHeight ? '高さの補助線：ON' : '高さの補助線：OFF';
         playTone(480, 0.05);
         render();
       });
 
-      tglArea.addEventListener('click', () => {
-        state.showArea = !state.showArea;
-        tglArea.classList.toggle('active', state.showArea);
-        playTone(520, 0.05);
+      // Reset triangle
+      btnReset.addEventListener('click', () => {
+        state.pts = DEFAULT_PTS.map(p => ({ ...p }));
+        state.selectedEdge = null;
+        state.parallelActive = false;
+        state.oppIdx = null;
+        state.baseIndices = null;
+        playTone(392, 0.07);
         render();
       });
 
-      // Snapshot ghost triangles
-      btnSnapshot.addEventListener('click', () => {
-        const lineLY = LINE_M_Y - state.heightCm * UNIT;
-        const halfBase = (state.baseCm * UNIT) / 2;
-        const bx = CENTER_X - halfBase;
-        const cx = CENTER_X + halfBase;
-
-        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        poly.setAttribute('points', `${state.ax},${lineLY} ${bx},${LINE_M_Y} ${cx},${LINE_M_Y}`);
-        poly.setAttribute('fill', 'rgba(245, 158, 11, 0.14)');
-        poly.setAttribute('stroke', '#d97706');
-        poly.setAttribute('stroke-width', '2');
-        poly.setAttribute('stroke-dasharray', '5,4');
-        ghostLayer.appendChild(poly);
-
-        playTone(740, 0.09, 'sine', 0.07);
-      });
-
-      btnClearGhosts.addEventListener('click', () => {
-        ghostLayer.innerHTML = '';
-        playTone(360, 0.06, 'sine', 0.05);
-      });
-
+      // Sound toggle
       btnSound.addEventListener('click', () => {
         state.soundOn = !state.soundOn;
         btnSound.textContent = state.soundOn ? '🔊 音 ON' : '🔇 音 OFF';
         btnSound.classList.toggle('sound-on', state.soundOn);
-        if (state.soundOn) playTone(587, 0.08);
+        if (state.soundOn) playTone(587.33, 0.08);
       });
 
       // Initial render
